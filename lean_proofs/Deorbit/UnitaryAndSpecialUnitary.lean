@@ -100,34 +100,87 @@ theorem theorem_P3_2c_mod4_skew_surjectivity {R : Type*} [AddCommGroup R] [StarA
     rw [h_rearr, h4, h22, sub_self]
   · abel
 
-/-- Theorem P3.3(a) (Every `A`-Reflection Has Determinant `±1`, i.e., `det(h)^2 = 1`):
-Over any commutative ring `A`, a diagonal reflection `diag(ε)` with `(ε i)^2 = 1` satisfies
-`(det (diagonal ε))^2 = 1`. -/
-theorem theorem_P3_3a_reflection_det_pm1 {u : ℕ} {A : Type*} [CommRing A]
+/-- Theorem P3.3(a) (Every `A`-Reflection Has Exact Determinant `±1`):
+Over any integral domain `A` (such as any CM ring of integers `𝒪_K`), a diagonal reflection
+`diag(ε)` with `(ε i)^2 = 1` satisfies `det(diag(ε)) = 1 ∨ det(diag(ε)) = -1`. -/
+theorem theorem_P3_3a_reflection_det_pm1 {u : ℕ} {A : Type*} [CommRing A] [IsDomain A]
     (ε : Fin u → A) (hε : ∀ i, ε i * ε i = 1) :
-    (diagonal ε).det * (diagonal ε).det = 1 := by
-  rw [det_diagonal, ← Finset.prod_mul_distrib]
-  exact Finset.prod_eq_one fun i _ => hε i
+    (diagonal ε).det = 1 ∨ (diagonal ε).det = -1 := by
+  have hsq : (diagonal ε).det * (diagonal ε).det = 1 := by
+    rw [det_diagonal, ← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun i _ => hε i
+  have hfac : ((diagonal ε).det - 1) * ((diagonal ε).det + 1) = 0 := by
+    have hmul : ((diagonal ε).det - 1) * ((diagonal ε).det + 1) =
+        (diagonal ε).det * (diagonal ε).det - 1 := by ring
+    rw [hmul, hsq, sub_self]
+  rcases mul_eq_zero.mp hfac with h1 | h2
+  · exact Or.inl (sub_eq_zero.mp h1)
+  · exact Or.inr (eq_neg_of_add_eq_zero_left h2)
 
-/-- Theorem P3.3(b) (Multiplicative Subgroup Closure of `SU^±_κ`):
-If `d₁^2 - 1 = c • m₁` and `d₂^2 - 1 = c • m₂`, then `(d₁ * d₂)^2 - 1 = c • (m₁ * d₂^2 + m₂)`. -/
+/-- Theorem P3.3(b) (Exact Multiplicative Subgroup Closure of `SU^±_κ`):
+Over any commutative ring `A`, the exact signed-determinant condition `d ≡ ±1 (mod c A)`
+(strictly tighter than `d^2 ≡ 1 (mod 2^κ A)`, excluding spurious roots such as `5^2 ≡ 1 (mod 8)`)
+is closed under multiplication: if `s₁, s₂ ∈ {1, -1}`, `d₁ - s₁ = c • m₁`, and `d₂ - s₂ = c • m₂`,
+then `s₁ * s₂ ∈ {1, -1}` and `d₁ * d₂ - s₁ * s₂ = c • (m₁ * d₂ + s₁ * m₂)`. -/
 theorem theorem_P3_3b_su_pm_closure {A : Type*} [CommRing A]
-    (d₁ d₂ m₁ m₂ : A) (c : ℤ)
-    (h₁ : d₁ ^ 2 - 1 = c • m₁)
-    (h₂ : d₂ ^ 2 - 1 = c • m₂) :
-    (d₁ * d₂) ^ 2 - 1 = c • (m₁ * d₂ ^ 2 + m₂) := by
-  have hid : (d₁ * d₂) ^ 2 - 1 = (d₁ ^ 2 - 1) * d₂ ^ 2 + (d₂ ^ 2 - 1) := by ring
-  rw [hid, h₁, h₂, smul_mul_assoc, ← smul_add]
+    (d₁ d₂ s₁ s₂ m₁ m₂ : A) (c : ℤ)
+    (hs₁ : s₁ = 1 ∨ s₁ = -1) (hs₂ : s₂ = 1 ∨ s₂ = -1)
+    (h₁ : d₁ - s₁ = c • m₁) (h₂ : d₂ - s₂ = c • m₂) :
+    (s₁ * s₂ = 1 ∨ s₁ * s₂ = -1) ∧ d₁ * d₂ - s₁ * s₂ = c • (m₁ * d₂ + s₁ * m₂) := by
+  constructor
+  · rcases hs₁ with rfl | rfl <;> rcases hs₂ with rfl | rfl <;> simp
+  · have hid : d₁ * d₂ - s₁ * s₂ = (d₁ - s₁) * d₂ + s₁ * (d₂ - s₂) := by ring
+    rw [hid, h₁, h₂, smul_mul_assoc, mul_smul_comm, ← smul_add]
 
-/-- Theorem P3.3(c) (Exact `HAWK` `u = 2` Determinant-Trace Expansion):
-For any commutative ring `A`, `s : A` (`s = 2^j`), and `X : Matrix (Fin 2) (Fin 2) A`,
-`det(1 + s • X) = 1 + s * trace(X) + s^2 * det(X)`, forcing `trace(X) ≡ 0 (mod 2A)`
-whenever `det(1 + 2^j X) ≡ 1 (mod 2^(j+1) A)` (`j ≥ 2`). -/
+/-- Theorem P3.3(c) (Exact `HAWK` `u = 2` Determinant-Trace Expansion and Full-Depth Trace Vanishing):
+For any commutative ring `A`, `s : A`, and `X : Matrix (Fin 2) (Fin 2) A`:
+1. `det(1 + s • X) = 1 + s * trace(X) + s^2 * det(X)`.
+2. For every layer `j ≥ 1` (including the top layer `j = κ - 1`), whenever `2` is not a zero
+   divisor in `A` and `det(1 + 2^j • X) - 1 = 2^(j+1) * q`, we obtain the exact witness
+   `trace(X) = 2 * (q - 2^(j-1) * det(X))`, forcing `trace(X) ≡ 0 (mod 2A)`. -/
 theorem theorem_P3_3c_su2_det_trace_expansion {A : Type*} [CommRing A]
     (s : A) (X : Matrix (Fin 2) (Fin 2) A) :
-    (1 + s • X).det = 1 + s * X.trace + s ^ 2 * X.det := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two]
-  ring
+    (1 + s • X).det = 1 + s * X.trace + s ^ 2 * X.det ∧
+    ∀ (j : ℕ) (q : A), 1 ≤ j → s = (2 : A) ^ j →
+      (1 + s • X).det - 1 = (2 : A) ^ (j + 1) * q →
+      (∀ x : A, (2 : A) * x = 0 → x = 0) →
+      X.trace = 2 * (q - (2 : A) ^ (j - 1) * X.det) := by
+  have hexp : (1 + s • X).det = 1 + s * X.trace + s ^ 2 * X.det := by
+    simp [Matrix.det_fin_two, Matrix.trace_fin_two]
+    ring
+  refine ⟨hexp, ?_⟩
+  intro j q hj hs hdet h2
+  have h2_cancel : ∀ (k : ℕ) (x : A), (2 : A) ^ k * x = 0 → x = 0 := by
+    intro k
+    induction k with
+    | zero =>
+      intro x hx
+      simpa using hx
+    | succ k ih =>
+      intro x hx
+      apply ih
+      apply h2
+      have hre : (2 : A) * ((2 : A) ^ k * x) = (2 : A) ^ (k + 1) * x := by
+        rw [pow_succ]; ring
+      rw [hre, hx]
+  have hdiff : (2 : A) ^ j * (X.trace - 2 * (q - (2 : A) ^ (j - 1) * X.det)) = 0 := by
+    have h1 : (2 : A) ^ j * X.trace + ((2 : A) ^ j) ^ 2 * X.det = (2 : A) ^ (j + 1) * q := by
+      have hsub : (1 + s • X).det - 1 = s * X.trace + s ^ 2 * X.det := by
+        rw [hexp]; ring
+      rw [← hs, ← hsub, hdet]
+    have hpow2 : ((2 : A) ^ j) ^ 2 = (2 : A) ^ j * (2 : A) * (2 : A) ^ (j - 1) := by
+      have hj_eq : j = (j - 1) + 1 := (Nat.sub_add_cancel hj).symm
+      calc
+        ((2 : A) ^ j) ^ 2 = (2 : A) ^ j * (2 : A) ^ j := by ring
+        _ = (2 : A) ^ j * (2 : A) ^ ((j - 1) + 1) := by nth_rw 2 [hj_eq]
+        _ = (2 : A) ^ j * (2 : A) * (2 : A) ^ (j - 1) := by rw [pow_succ]; ring
+    have hpow_succ : (2 : A) ^ (j + 1) = (2 : A) ^ j * 2 := by rw [pow_succ]
+    rw [hpow2, hpow_succ] at h1
+    have hrew : (2 : A) ^ j * (X.trace - 2 * (q - (2 : A) ^ (j - 1) * X.det)) =
+        ((2 : A) ^ j * X.trace + (2 : A) ^ j * 2 * (2 : A) ^ (j - 1) * X.det) -
+          (2 : A) ^ j * 2 * q := by ring
+    rw [hrew, h1, sub_self]
+  exact sub_eq_zero.mp (h2_cancel j _ hdiff)
 
 /-- Theorem P3.3(d) (Irreducible `su_u` Layer Dimension Formula):
 For any even CM-order rank `n = 2 * k` and module rank `u ≥ 1`, subtracting the `n/2`

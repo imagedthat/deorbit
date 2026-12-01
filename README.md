@@ -1,6 +1,7 @@
 # Deorbit: Non-Asymptotic Cryptanalysis and Lean 4 Compression of Anthropic Paper 1
 
-**Interactive Overview & Live Labs:** [https://deorbit.dev/](https://deorbit.dev/)
+**Interactive Overview & Live Labs:** [https://deorbit.dev/](https://deorbit.dev/)  
+*The algorithms are still galactic. The time needed to understand them is not.*
 
 **Deorbit** audits Paper 1 (*"Galactic quasi-polynomial quantum algorithms for integral and module lattices"*) in [`anthropics/formal-math`](https://github.com/anthropics/formal-math) at commit `487d55985d80f85f6b749248c513ec43eae38336`. It pairs 22 kernel-checked **Lean 4 (`v4.34.1`)** theorems with Z3 SMT proofs, 80-digit `mpmath` bounds, 65,536-amplitude quantum state-vector simulations, and a non-asymptotic Clifford+T gate compiler.
 
@@ -33,8 +34,11 @@ Even at Part 3's structural limit (`Stage 3b*`), `Falcon-512` still queries the 
 
 ## 2. Concrete Benchmarks: Where Deorbit Beats Existing Attacks
 
-- **Track A (unconditional worst-case quantum bounds):** No heuristics. Uses Paper 1's provable `Theorem 38.3(a)` / `Proposition 38.2(b)` dual norm $R_1 = 12 m$ on self-dual unimodular `HAWK`/`ModLIP` and `2b`-BDD, and keeps `Proposition 39.3`'s 8-fold hull $R_1 = 96 m$ on general non-unimodular `Gen-ModLIP-1024` ($2^{784.7} \to 2^{707.7}$, $-77.0$ bits; or $2^{628.5}$, $-156.2$ bits if unimodular). Even with zero heuristics, `HAWK-2048` ($2^{476.0}$) and rank-4 `ModLIP-1024` ($2^{522.4}$, decomposing as $-84.5$ bits skipping the 8-fold hull plus $-99.4$ bits from Burns 1 to 3) fall below heuristic generic QRAM $\mathbb{Z}^m$-LIP ($2^{525.9}$).
-- **Track B (standard heuristic estimator):** Combines GSA and concrete sieving gate overheads (`+20.0b` quantum, `+16.4b` classical `[BDGL16]`) applied identically to our BKZ-$\beta^*$ preprocessor and all competing baselines (313 to 486 bits saved in `Q-Hyb`, 301 to 470 bits with zero QRAM). Generic half-dimension $\mathbb{Z}^m$-LIP baselines use `[DvW22]` paired with `[HKKL26]` QRAM (`0.1235 m + 20.0`) and `[BDGL16]` classical (`0.146 m + 16.4`).
+We separate three distinct evidence tiers throughout this repository:
+
+- **Formal (`lean_proofs/` + Z3 `UNSAT`):** Machine-checked algebraic identities, subgroup closure and lifting theorems, Hilbert-space invariance, and real inequalities. These prove the standalone mathematical reductions rather than end-to-end `Crypto.Prog` quantum circuits.
+- **Analytical (`Track A`, zero lattice-reduction heuristics):** Uses Paper 1's provable `Theorem 38.3(a)` / `Proposition 38.2(b)` dual norm $R_1 = 12 m$ on self-dual unimodular `HAWK`/`ModLIP` and `2b`-BDD, and keeps `Proposition 39.3`'s 8-fold hull $R_1 = 96 m$ on general non-unimodular `Gen-ModLIP-1024` ($2^{784.7} \to 2^{707.7}$, $-77.0$ bits; or $2^{628.5}$, $-156.2$ bits if unimodular). Gate totals come from our explicit Clifford+T circuit-cost estimator ([`phase1_prep_and_gates.py`](compression_lab/phase1_prep_and_gates.py), with fixed-degree polynomial evaluation, 4-T Toffoli accounting, and Hadamard HNF costs) rather than a Lean-extracted gate count. Even with zero lattice heuristics, `HAWK-2048` ($2^{476.0}$) and rank-4 `ModLIP-1024` ($2^{522.4}$, decomposing as $-84.5$ bits skipping the 8-fold hull plus $-99.4$ bits from Burns 1 to 3) fall below heuristic generic QRAM $\mathbb{Z}^m$-LIP ($2^{525.9}$).
+- **Heuristic (`Track B`, BKZ + GSA + sieving):** Combines GSA and concrete sieving gate overheads (`+20.0b` quantum, `+16.4b` classical `[BDGL16]`) applied identically to our BKZ-$\beta^*$ preprocessor and all competing baselines (313 to 486 bits saved in `Q-Hyb`, 301 to 470 bits with zero QRAM). Generic half-dimension $\mathbb{Z}^m$-LIP baselines use `[DvW22]` paired with `[HKKL26]` QRAM (`0.1235 m + 20.0`) and `[BDGL16]` classical (`0.146 m + 16.4`).
 
 | Target ($m = \text{rank}_{\mathbb{Z}}$) | Paper 1 Worst-Case | **Track A: Unconditional Worst-Case** | **Track B: Q-Hyb ($\beta^*$)** | **Track B: Zero-QRAM ($\beta^*$)** | Poly-Space Qubits | Concrete Q-LIP (`[DvW22]`+`[HKKL26]`) | Concrete C-LIP (`[DvW22]`+`[BDGL16]`) | Concrete Q-SVP / BDD |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

@@ -94,17 +94,23 @@ theorem Challenge.theorem_P3_2c_mod4_skew_surjectivity {R : Type*} [AddCommGroup
     let x₀ := x - (2 : ℤ) • y
     star x₀ + x₀ = 0 ∧ x - x₀ = (2 : ℤ) • y := by sorry
 
-theorem Challenge.theorem_P3_3a_reflection_det_pm1 {u : ℕ} {A : Type*} [CommRing A]
+theorem Challenge.theorem_P3_3a_reflection_det_pm1 {u : ℕ} {A : Type*} [CommRing A] [IsDomain A]
     (ε : Fin u → A) (hε : ∀ i, ε i * ε i = 1) :
-    (diagonal ε).det * (diagonal ε).det = 1 := by sorry
+    (diagonal ε).det = 1 ∨ (diagonal ε).det = -1 := by sorry
 
 theorem Challenge.theorem_P3_3b_su_pm_closure {A : Type*} [CommRing A]
-    (d₁ d₂ m₁ m₂ : A) (c : ℤ) (h₁ : d₁ ^ 2 - 1 = c • m₁) (h₂ : d₂ ^ 2 - 1 = c • m₂) :
-    (d₁ * d₂) ^ 2 - 1 = c • (m₁ * d₂ ^ 2 + m₂) := by sorry
+    (d₁ d₂ s₁ s₂ m₁ m₂ : A) (c : ℤ)
+    (hs₁ : s₁ = 1 ∨ s₁ = -1) (hs₂ : s₂ = 1 ∨ s₂ = -1)
+    (h₁ : d₁ - s₁ = c • m₁) (h₂ : d₂ - s₂ = c • m₂) :
+    (s₁ * s₂ = 1 ∨ s₁ * s₂ = -1) ∧ d₁ * d₂ - s₁ * s₂ = c • (m₁ * d₂ + s₁ * m₂) := by sorry
 
 theorem Challenge.theorem_P3_3c_su2_det_trace_expansion {A : Type*} [CommRing A]
     (s : A) (X : Matrix (Fin 2) (Fin 2) A) :
-    (1 + s • X).det = 1 + s * X.trace + s ^ 2 * X.det := by sorry
+    (1 + s • X).det = 1 + s * X.trace + s ^ 2 * X.det ∧
+    ∀ (j : ℕ) (q : A), 1 ≤ j → s = (2 : A) ^ j →
+      (1 + s • X).det - 1 = (2 : A) ^ (j + 1) * q →
+      (∀ x : A, (2 : A) * x = 0 → x = 0) →
+      X.trace = 2 * (q - (2 : A) ^ (j - 1) * X.det) := by sorry
 
 theorem Challenge.theorem_P3_3d_su_layer_dimension (u k : ℕ) (hu : 1 ≤ u) :
     let n := 2 * k
