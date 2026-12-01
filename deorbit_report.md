@@ -26,9 +26,9 @@
 
 Anthropic Paper 1 classifies its Part 5 quantum algorithms for integral lattices, Bounded Distance Decoding, and module isometries (`Theorem 37.13`, `Proposition 38.1`, `Corollary 39.8`, `Theorem 31.5`) as galactic. At rank $m = 1024$, the paper cites $2^{840}$ class-state copies in Part 1 (§8) and $2^{551}$ copies ($2^{635}$ upper bound) in Part 5 (§31.5). Adding uncompiled `poly(β)` state preparation ($2^{116.2}$ to $2^{123.1}$ T-gates per copy as written) raises worst-case compiled totals to $2^{535.5}$ to $2^{877.8}$ T-gates.
 
-We reduce these bounds across four verified phases. Our results rest on 22 Lean 4 (`v4.34.1`) kernel-checked theorems (`leanchecker`-replayed, zero `sorry`), Z3 `UNSAT` proofs, 80-digit `mpmath` bounds, exhaustive 67-million-element quotient checks, 65,536-amplitude quantum state-vector simulations, blind non-UFD and even-determinant lifters, and Schnorr-Euchner `BKZ-20` empirical tests. We report unconditional worst-case bounds (Track A) separately from BKZ-hybrid cryptanalytic estimates (Track B).
+We reduce these bounds across four verified phases. Our results rest on 22 Lean 4 (`v4.34.1`) kernel-checked theorems (`leanchecker`-replayed, zero `sorry`), Z3 `UNSAT` proofs, 80-digit `mpmath` bounds, exhaustive 67-million-element quotient checks, 65,536-amplitude quantum state-vector simulations, blind non-UFD and even-determinant lifters, and Schnorr-Euchner `BKZ-20` empirical tests. We report analytical worst-case estimates (Track A) separately from heuristic BKZ-hybrid estimates (Track B).
 
-### Track A: Unconditional worst-case quantum bounds (no heuristics)
+### Track A: Analytical worst-case estimates (zero lattice-reduction heuristics)
 Using Paper 1's provable dual-basis bound ($R_1 = 12 m$ from `Theorem 38.3(a)` and `Proposition 38.2(b)` on self-dual unimodular `HAWK`/`ModLIP` and `2b`-BDD), our Phase 1 to 3 circuits cut compiled worst-case T-gates by **171.6 to 228.7 bits**. On `HAWK-2048` ($m = 4096$), the unconditional count drops from $2^{665.4}$ to **$2^{476.0}$**, sitting 49.9 bits below generic half-dimension QRAM $\mathbb{Z}^m$-LIP (`[DvW22]`+`[HKKL26]`, $2^{525.9}$) and 3,415 bits below provable worst-case quantum SVP. On `ModLIP-1024` ($u = 4, m = 4096$), the unconditional count drops from $2^{706.4}$ to **$2^{522.4}$** (`-183.9` bits total: `-84.5` bits from skipping `Proposition 39.3`'s 8-fold unimodular hull $96m \to 12m$ on a self-dual lattice, plus `-99.4` bits from Burns 1 to 3), also below generic QRAM $\mathbb{Z}^m$-LIP with no heuristics. On general non-unimodular `Gen-ModLIP-1024` (`Theorem 31.5`, $m = 2048$), Track A keeps `Proposition 39.3`'s 8-fold hull ($R_1 = 96m$) and drops **77.0 bits** ($2^{784.7} \to 2^{707.7}$; or **156.2 bits** to $2^{628.5}$ in the unimodular special case $R_1 = 12m$).
 
 ### Track B: Concrete BKZ-hybrid estimates (GSA and symmetric `[BDGL16]` overheads)
@@ -43,7 +43,7 @@ Pre-reducing the dual lattice with BKZ-$\beta^*$ cuts total concrete T-gates by 
 
 ---
 
-## 2. Track A (Unconditional Worst-Case) and Track B (Concrete Hybrid) Benchmarks
+## 2. Track A (Analytical Worst-Case Estimates) and Track B (Heuristic Hybrid) Benchmarks
 
 > [!IMPORTANT]
 > **Three-tier evidence model and symmetric accounting:**
@@ -52,7 +52,7 @@ Pre-reducing the dual lattice with BKZ-$\beta^*$ cuts total concrete T-gates by 
 > - **Heuristic (Track B, BKZ + GSA + sieving):** Applies identical Lattice Estimator concrete sieving gate overheads (`+20.0` bits quantum, `+16.4` bits classical `[BDGL16]`) to both our BKZ-$\beta^*$ preprocessor (including the `log2(8m)` tour factor) and all baselines (`Q-LIP`, `C-LIP`, `Q-SVP`, `[SW26]`, `[LJP26]`). It also includes pessimistic $\omega = 3$ Hadamard-bound HNF costs inside `Prep` and the exact $1/\sqrt{2}$ dual-determinant scaling of `2b` lattices.
 > - Generic half-dimension $\mathbb{Z}^m$-LIP columns use `[DvW22]` ($m/2$ SVP) with `[HKKL26]` (`0.1235 m + 20.0`) and `[BDGL16]` (`0.146 m + 16.4`). Dedicated module reductions (`[SW26]` for $u=2$ `HAWK`, `[LJP26]` for $u=4$ standard Hermitian) are listed separately in Section 1 and the table footnote.
 
-| Target ($m = \text{rank}_{\mathbb{Z}}$) | Paper 1 Worst-Case | **Track A: Unconditional Worst-Case** | **Track B: Q-Hyb ($\beta^*$)** | **Track B: Low-Qubit (Qubits)** | **Track B: Zero-QRAM ($\beta^*$)** | Concrete Q-LIP (`[DvW22]`+`[HKKL26]`) | Concrete C-LIP (`[DvW22]`+`[BDGL16]`) | Concrete Q-SVP / BDD |
+| Target ($m = \text{rank}_{\mathbb{Z}}$) | Paper 1 Worst-Case | **Track A: Analytical Worst-Case Estimates** | **Track B: Q-Hyb ($\beta^*$)** | **Track B: Low-Qubit (Qubits)** | **Track B: Zero-QRAM ($\beta^*$)** | Concrete Q-LIP (`[DvW22]`+`[HKKL26]`) | Concrete C-LIP (`[DvW22]`+`[BDGL16]`) | Concrete Q-SVP / BDD |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **HAWK-512** ($u=2, m=1024$) | $2^{535.5}$ | **$2^{363.8}$** *($-171.6$ b)* | $2^{183.4}$ ($584$) | $2^{185.7}$ (**$2^{35.5}$** q) | $2^{190.7}$ ($552$) | $2^{146.5}$ | $2^{165.9}$ | **$2^{283.2}$** *($-99.8$ b)* |
 | **HAWK-1024** ($u=2, m=2048$) | $2^{598.4}$ | **$2^{417.9}$** *($-180.5$ b)* | **$2^{250.2}$** ($824$) | **$2^{255.0}$** (**$2^{38.4}$** q) | **$2^{261.1}$** ($760$) | **$2^{272.9}$** *($-22.7$ b)* | **$2^{315.4}$** *($-65.2$ b)* | **$2^{546.3}$** *($-296.1$ b)* |
@@ -94,7 +94,7 @@ Every theorem in [`lean_proofs/`](lean_proofs/README.md) compiles under `leanpro
 1. **Order-agnostic non-cyclotomic and non-UFD even-determinant CM orders:**
    Using generic `A_- = ker_Z(I_n + Conj_A)` without $G^{-1}$ inversion, `Theorems P3.2` and `P3.3` pass `256/256` blind lifts on Eisenstein integers $A = \mathbb{Z}[\zeta_3]$ ($u = 3$, $2$ inert, $\det G = 27 > 1$, $D = 18 \to \mathcal{U}_\kappa = 9 \to \mathcal{SU}^\pm_\kappa = 8$) and `8/8` blind lifts on the class-number-2 non-UFD order $A = \mathbb{Z}[\sqrt{-5}]$ ($u = 2$, even determinant $\det G = 400$, $D = 8 \to \mathcal{U}_\kappa = 4 \to \mathcal{SU}^\pm_\kappa = 3$).
 2. **Schnorr-Euchner `BKZ-20` empirical dual Gram-Schmidt check:**
-   We ran multi-tour Schnorr-Euchner `BKZ-20` on three scrambled dual lattices: `HAWK` ($m = 64$: $R_1 = 1.0000 \le 2.2284$ GSA), `2b` ($m = 60$: $R_1 = 0.7071 \le 1.4976$ GSA), and prime-determinant Goldstein-Mayer ($m = 54, p = 2^{30}+3$: `BKZ-20` lowers LLL $R_1$ from `3.0000` to `2.6458 <= 2.8840` GSA). All three empirical dual profiles stay below the GSA model.
+   We ran multi-tour Schnorr-Euchner `BKZ-20` on three scrambled dual lattices: `HAWK` ($m = 64$: $R_1 = 1.0000 \le 2.2284$ GSA), `2b` ($m = 60$: $R_1 = 0.7071 \le 1.4976$ GSA), and prime-determinant Goldstein-Mayer ($m = 54, p = 2^{30}+3$: `BKZ-20` lowers LLL $R_1$ from `3.0000` to `2.6458 <= 2.8840` GSA). All three small-dimensional empirical dual profiles stay below the GSA model, supporting (at small dimension) the conservativeness of our Track B dual-profile estimates.
 3. **Extreme pessimistic `Prep` sensitivity ($100\times$ to $10^{12}\times$, with explicit HNF and selection-solver gates):**
    Multiplying every reversible arithmetic, HNF, and selection gate inside `Prep` by $100\times$ (`+6.64b`), $1{,}000\times$ (`+9.97b`), $10^6\times$ (`+19.93b`), or $10^{12}\times$ (`+39.86b`) triggers automatic re-balancing of BKZ blocksize $\beta^*$:
    - **`ModLIP-1024` (`Q-Hyb`):** $2^{371.1}$ ($1\times$) $\to$ $2^{376.4}$ ($100\times$, `+5.27b`) $\to$ $2^{377.1}$ ($1{,}000\times$, `+5.97b`) $\to$ $2^{385.8}$ ($10^6\times$, `+14.71b`, still 13.7 bits below dedicated `[LJP26]` $2^{399.5}$) $\to$ **$2^{397.8}$ ($10^{12}\times$, `+26.65b`, still 1.7 bits below `[LJP26]` $2^{399.5}$)**.
