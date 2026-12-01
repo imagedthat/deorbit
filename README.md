@@ -1,5 +1,7 @@
 # Deorbit: Non-Asymptotic Cryptanalysis and Lean 4 Compression of Anthropic Paper 1
 
+**Interactive Overview & Live Labs:** [https://deorbit.dev/](https://deorbit.dev/)
+
 **Deorbit** audits Paper 1 (*"Galactic quasi-polynomial quantum algorithms for integral and module lattices"*) in [`anthropics/formal-math`](https://github.com/anthropics/formal-math) at commit `487d55985d80f85f6b749248c513ec43eae38336`. It pairs 22 kernel-checked **Lean 4 (`v4.34.1`)** theorems with Z3 SMT proofs, 80-digit `mpmath` bounds, 65,536-amplitude quantum state-vector simulations, and a non-asymptotic Clifford+T gate compiler.
 
 ### At a Glance
@@ -194,13 +196,14 @@ More on that in *The Friction Limit*, coming soon.
 
 If you use these Lean 4 proofs, non-asymptotic benchmarks, or gate models in academic or engineering work, please cite:
 
-> Ghetti, A. (2026). *Deorbit: Non-Asymptotic Cryptanalysis and Lean 4 Compression of Anthropic Paper 1*. https://github.com/imagedthat/deorbit
+> Ghetti, A. (2026). *Deorbit: Non-Asymptotic Cryptanalysis and Lean 4 Compression of Anthropic Paper 1*. https://deorbit.dev/ · https://github.com/imagedthat/deorbit
 
 ```bibtex
 @misc{ghetti2026deorbit,
   author       = {Ghetti, Adam},
   title        = {Deorbit: Non-Asymptotic Cryptanalysis and Lean 4 Compression of Anthropic Paper 1},
   year         = {2026},
+  url          = {https://deorbit.dev/},
   howpublished = {\url{https://github.com/imagedthat/deorbit}},
   note         = {Audit of Anthropic Paper 1, anthropics/formal-math at commit 487d559}
 }
