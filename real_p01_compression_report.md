@@ -58,13 +58,13 @@ Computed directly from [`PartTwo.lean`](https://github.com/anthropics/formal-mat
 | **CKKS-16384** | Word-wise FHE | $(16384, 2, 3)$ | 438.0 | **PASS** ($+203.3$ b) | **PASS** ($2^{210.8}$) | **Regime 1 ($J=1$, 1 query)** | **ADMISSIBLE (`Thm C`)** |
 | **CKKS-32768** | Word-wise FHE | $(32768, 2, 3)$ | 881.0 | **PASS** ($+424.6$ b) | **PASS** ($2^{431.8}$) | **Regime 1 ($J=1$, 1 query)** | **ADMISSIBLE (`Thm C`)** |
 | **CKKS-65536** | Word-wise FHE | $(65536, 2, 3)$ | 1760.0 | **PASS** ($+864.0$ b) | **PASS** ($2^{870.8}$) | **Regime 1 ($J=1$, 1 query)** | **ADMISSIBLE (`Thm C`)** |
-| **Falcon-512** | NTRU (`Thm D(b)`) | $(512, 2, 2)$ | 13.59 | N/A | **PASS** ($2^{4.3}$) | **Single rank-2 query** ($\Delta\mu = 5.92$) | **ADMISSIBLE (`Thm D(b)`)** |
-| **Falcon-1024** | NTRU (`Thm D(b)`) | $(1024, 2, 2)$ | 13.59 | N/A | **PASS** ($2^{4.8}$) | **Single rank-2 query** ($\Delta\mu = 6.62$) | **ADMISSIBLE (`Thm D(b)`)** |
+| **Falcon-512** | NTRU (`Thm D(b)`) | $(512, 2, 2)$ | 13.59 | N/A | **FAIL** ($0.855$ AM-GM LB) | Single rank-2 query if $\mathrm{nd}(L) < \sqrt{q}$ ($98.1\%$ of `NTRUGen` keys fail; mean gap $0.977$) | **FAILS ADMISSIBILITY** (typical keys; overstretched NTRU only) |
+| **Falcon-1024** | NTRU (`Thm D(b)`) | $(1024, 2, 2)$ | 13.59 | N/A | **FAIL** ($0.855$ AM-GM LB) | Single rank-2 query if $\mathrm{nd}(L) < \sqrt{q}$ ($99.5\%$ of `NTRUGen` keys fail; mean gap $0.976$) | **FAILS ADMISSIBILITY** (typical keys; overstretched NTRU only) |
 | **HAWK-512** | Module-LIP | $(512, 2, 2)$ | N/A | N/A | N/A | **Part 5 direct (no Part 3)** | **ADMISSIBLE (`Cor 39.8`, non-galactic)** |
 | **HAWK-1024** | Module-LIP | $(1024, 2, 2)$ | N/A | N/A | N/A | **Part 5 direct (no Part 3)** | **ADMISSIBLE (`Cor 39.8`, non-galactic)** |
 | **FrodoKEM-640** | Unstructured LWE | $(640, 1280, \text{N/A})$ | 15.0 | **FAIL** | **FAIL** | Out of scope ($\mathbb{Z}^m \subseteq \Lambda^\#$) | **IMMUNE** |
 
-Word-wise FHE (`BFV`, `CKKS`, `TFHE`) and `Falcon` satisfy Paper 1's hypotheses in Regime 1, requiring a single filtration query of rank $k_* \in \{2, 3\}$. By contrast, `ML-KEM` fails `HasLargeModulus` by 14 to 28 bits, while `HAWK` bypasses Part 3 and lands directly in Part 5 (`Corollary 39.8`).
+Word-wise FHE (`BFV`, `CKKS`, `TFHE`) satisfies Paper 1's hypotheses in Regime 1, requiring a single filtration query of rank $k_* = 3$. By contrast, `ML-KEM` and `ML-DSA` fail `HasLargeModulus`, and standard `Falcon-512`/`Falcon-1024` keys typically fail `Corollary 13.8`'s $\mathrm{nd}(L) < \sqrt{q}$ condition: both $\mathrm{nd}(\Lambda_{\mathrm{NTRU}})$ and $\mathrm{nd}(L)$ scale by $|\Delta_K|^{1/(2n)} = \sqrt{n}$ in the canonical embedding, so the ratio is embedding-invariant, giving an AM-GM lower bound of $1 / 1.17 = 0.855 < 1$ (and Falcon's two-sided $1.17\sqrt{q}$ Gram-Schmidt check traps the true gap inside $[0.855, 1.17]$, with $>98\%$ of `NTRUGen` draws having $\mathrm{nd}(L) \ge \sqrt{q}$). `Corollary 13.8` applies to overstretched NTRU parameters where $\mathrm{nd}(L) < \sqrt{q}$, while `HAWK` bypasses Part 3 and lands directly in Part 5 (`Corollary 39.8`). *(Correction: an earlier revision omitted the $\sqrt{n}$ discriminant factor on $\mathrm{nd}(L)_{\mathrm{can}}$ in `empirical_lattice_lab.py`; credit to Nick Sullivan for catching it.)*
 
 ---
 

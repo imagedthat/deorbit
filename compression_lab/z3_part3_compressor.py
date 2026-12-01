@@ -349,14 +349,16 @@ def get_targets() -> List[SchemeTarget]:
         SchemeTarget(
             name="Falcon-512 (NTRU, Thm D(b))",
             ring_n=512, mod_k=2, N_real=256, delta=4,
-            eta_exact=1.0 / 256, eta_gap=1.0, slope_gap=3.41, q_bits=13.59,
-            bkz_q_bits=110.0, admissible_p1="YES (Thm D(b), nd(L) < sqrt(q))",
+            eta_exact=1.0 / 256, eta_gap=1.0 / 256, slope_gap=0.0, q_bits=13.59,
+            bkz_q_bits=110.0,
+            admissible_p1="NO for typical Falcon keys (~98% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)",
         ),
         SchemeTarget(
             name="Falcon-1024 (NTRU, Thm D(b))",
             ring_n=1024, mod_k=2, N_real=512, delta=4,
-            eta_exact=1.0 / 512, eta_gap=1.0, slope_gap=3.41, q_bits=13.59,
-            bkz_q_bits=237.0, admissible_p1="YES (Thm D(b), nd(L) < sqrt(q))",
+            eta_exact=1.0 / 512, eta_gap=1.0 / 512, slope_gap=0.0, q_bits=13.59,
+            bkz_q_bits=237.0,
+            admissible_p1="NO for typical Falcon keys (~99.9% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)",
         ),
         SchemeTarget(
             name="ML-KEM-512 (Thm 9.1/C, k*=4)",

@@ -65,13 +65,19 @@ def audit_all_schemes() -> List[dict]:
             For Regime 1 (Corollary 11.15): gamma_0 > 2 implies J = 1 (single query of rank k_* = d + m + 1).
             For Regime 2: 1 < gamma_0 <= 2 implies J >= 2 (up to log2(n) + 1 queries of rank max(d+m+1, 2J-1)).
       - NTRU / Falcon (Theorem D(b), Corollary 13.8):
-            In the canonical embedding of Q(zeta_{2n}), ||x||_can = sqrt(n) * ||x||_coeff,
-            so det(Lambda_NTRU)_can = (n * q)^n and nd(Lambda)_can = sqrt(n * q).
-            For secret key (f, g) with sigma_fg = 1.17 * sqrt(q / (2n)),
-            E[||f||^2 + ||g||^2] = 1.17^2 * q. For the rank-1 submodule L = R * (f, g),
-            AM-GM gives nd(L)_can = det(L)_can^(1/n) <= ||(f, g)||_coeff ~ 1.17 * sqrt(q).
-            Hence nd(Lambda)_can / nd(L)_can >= sqrt(n) / 1.17, giving slope gap
-            Delta_mu = 2 * ln(sqrt(n) / 1.17): 5.92 for Falcon-512 and 6.62 for Falcon-1024.
+            Both Lambda_NTRU and the rank-1 submodule L = R * (f, g) carry the same
+            |Delta_K|^(1/(2n)) = sqrt(n) factor in the canonical embedding of Q(zeta_{2n}),
+            so nd(Lambda) / nd(L) is embedding-invariant. In Paper 1's coefficient-space
+            coordinates (TheoremD.lean, Corollary 13.8): nd(Lambda_NTRU) = sqrt(q) and
+            nd(L) = (prod_j (|f(zeta_j)|^2 + |g(zeta_j)|^2))^(1/(2n)) <= ||(f, g)||_coeff.
+            For Falcon NTRUGen (sigma_fg = 1.17 * sqrt(q / (2n)) and two-sided Gram-Schmidt
+            check max(||(g, -f)||_2, ||orth||_2) <= 1.17 * sqrt(q)), AM-GM gives only
+            sqrt(q) / nd(L) >= 1 / 1.17 = 0.855 < 1, and the two-sided GS check traps the
+            true gap inside [1/1.17, 1.17]. Under Paper 1's exact geometric-mean condition
+            nd(L) < sqrt(q), seeded discrete-Gaussian NTRUGen trials show ~98% of accepted
+            Falcon-512 keys and ~99.9% of accepted Falcon-1024 keys have nd(L) >= sqrt(q)
+            (mean ratio ~0.977 / 0.976). Typical Falcon keys therefore fail Corollary 13.8
+            admissibility (unlike overstretched NTRU with ||(f, g)||_coeff < sqrt(q)).
     """
     schemes = []
 
@@ -143,11 +149,32 @@ def audit_all_schemes() -> List[dict]:
             "verdict": "ADMISSIBLE (Thm C)" if (passes_lm and passes_sr) else "FAILS ADMISSIBILITY",
         })
 
-    # --- NTRU / Falcon (Theorem D(b)) ---
+    # --- NTRU / Falcon (Theorem D(b), Corollary 13.8) ---
+    # Norm-invariant ratio: sqrt(n) cancels between nd(Lambda)_can = sqrt(n*q) and
+    # nd(L)_can = sqrt(n) * Nm(f*f_bar + g*g_bar)^(1/(2n)) <= sqrt(n) * ||(f, g)||_coeff.
+    # AM-GM lower bound for Falcon (||(f, g)||_coeff <= 1.17 * sqrt(q)): 1 / 1.17 = 0.855 < 1.
+    # Evaluate Paper 1's exact geometric-mean criterion nd(L) < sqrt(q) on seeded Falcon NTRUGen draws.
+    ntru_rng = np.random.default_rng(12345)
     for name, n, q in [("Falcon-512", 512, 12289), ("Falcon-1024", 1024, 12289)]:
-        # nd(Lambda)_can / nd(L)_can >= sqrt(n) / 1.17
-        ratio = math.sqrt(n) / 1.17
-        delta_mu = 2.0 * math.log(ratio)
+        am_gm_lb = 1.0 / 1.17
+        m_sum = 4096 // n
+        sigma0 = 1.17 * math.sqrt(q / 8192.0)
+        ks = np.arange(-12, 13)
+        probs = np.exp(-0.5 * (ks / sigma0) ** 2)
+        probs /= probs.sum()
+        tw = np.exp(1j * np.pi * np.arange(n) / n)
+        acc_ratios = []
+        for _ in range(10000):
+            f_poly = ntru_rng.choice(ks, size=(n, m_sum), p=probs).sum(axis=1).astype(np.float64)
+            g_poly = ntru_rng.choice(ks, size=(n, m_sum), p=probs).sum(axis=1).astype(np.float64)
+            a_spec = np.abs(np.fft.fft(f_poly * tw)) ** 2 + np.abs(np.fft.fft(g_poly * tw)) ** 2
+            if np.mean(a_spec) <= (1.17 ** 2) * q and np.mean((q ** 2) / a_spec) <= (1.17 ** 2) * q:
+                nd_L = math.sqrt(math.exp(float(np.mean(np.log(a_spec)))))
+                acc_ratios.append(math.sqrt(q) / nd_L)
+        acc_arr = np.array(acc_ratios)
+        emp_mean = float(acc_arr.mean())
+        emp_pass_pct = float(100.0 * np.mean(acc_arr > 1.0))
+        emp_fail_pct = 100.0 - emp_pass_pct
         schemes.append({
             "name": name,
             "family": "NTRU (Thm D(b))",
@@ -157,13 +184,20 @@ def audit_all_schemes() -> List[dict]:
             "q_bits": round(math.log2(q), 2),
             "passes_HasLargeModulus": True,
             "lm_margin_bits": None,
-            "passes_HasSmallRatio": True,
-            "log2_gamma0": round(math.log2(ratio), 2),
-            "passes_prob_n_thresh": True,
+            "passes_HasSmallRatio": False,
+            "log2_gamma0": round(math.log2(am_gm_lb), 2),
+            "am_gm_gap_lb": round(am_gm_lb, 3),
+            "emp_ntrugen_accepted": int(len(acc_arr)),
+            "emp_mean_gap": round(emp_mean, 4),
+            "emp_admissible_pct": round(emp_pass_pct, 2),
+            "passes_prob_n_thresh": False,
             "n_min_prob": None,
             "J": 1,
-            "regime": f"Single rank-2 query (Delta_mu={delta_mu:.2f} >> 3/8 => eta=1 suffices!)",
-            "verdict": "ADMISSIBLE (Thm D(b))",
+            "regime": (
+                f"Single rank-2 query if nd(L)<sqrt(q); AM-GM LB=0.855 (<1), "
+                f"{emp_fail_pct:.1f}% of NTRUGen keys fail (mean gap {emp_mean:.3f})"
+            ),
+            "verdict": "FAILS ADMISSIBILITY (typical keys; overstretched NTRU only)",
         })
 
     # --- HAWK (Corollary 39.8) & FrodoKEM (Control) ---
