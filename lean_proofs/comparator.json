@@ -1,0 +1,39 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Challenge.part3_1A_root_linear_bound",
+    "Challenge.part3_1B_split_bootstrap_ineq",
+    "Challenge.part3_1C_optimal_alpha_decoupling",
+    "Challenge.part3_1D_decoupled_sketching_theta",
+    "Challenge.phase1_P1A_generalized_smoothing_gap",
+    "Challenge.phase1_P1B_samples_tight_coeff",
+    "Challenge.phase1_P1C_factored_F_prime_associativity",
+    "Challenge.mul_one_plus_two_AG",
+    "Challenge.theorem_P2_1a_closure",
+    "Challenge.theorem_P2_1b_inverse",
+    "Challenge.theorem_P2_1c_hensel_step",
+    "Challenge.theorem_P2_1d_mod4_skew",
+    "Challenge.theorem_P2_2_2b_width_reduction",
+    "Challenge.theorem_P3_2a_unitary_closure",
+    "Challenge.theorem_P3_2b_newton_hensel_quadratic",
+    "Challenge.theorem_P3_2c_mod4_skew_surjectivity",
+    "Challenge.theorem_P3_3a_reflection_det_pm1",
+    "Challenge.theorem_P3_3b_su_pm_closure",
+    "Challenge.theorem_P3_3c_su2_det_trace_expansion",
+    "Challenge.theorem_P3_3d_su_layer_dimension",
+    "Challenge.theorem_P3_1_bdd_uniqueness",
+    "Challenge.theorem_P3_4_hiding_pointwise_fixed"
+  ],
+  "definition_names": [
+    "Statements.phiOrth",
+    "Statements.mulOrthParam",
+    "Statements.phiOrthLevel"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

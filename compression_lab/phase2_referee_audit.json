@@ -1,0 +1,23 @@
+{
+  "audit1_blind_hawk": {
+    "n": 4,
+    "u": 2,
+    "m": 8,
+    "scrambled_G_max_entry": 6,
+    "skew_adjoint_rank_found": 8,
+    "expected_D_over_2": 8,
+    "blind_newton_hensel_passed": "256/256",
+    "homomorphism_mod2_passed": "256/256"
+  },
+  "audit2_selection_v_orth": {
+    "m": 3,
+    "d": 5,
+    "total_w_orth": 116,
+    "anthropic_w_orig": 280,
+    "trials": 400,
+    "successes": 365,
+    "exact_nabla_vanishing_verified": "365/365",
+    "empirical_failure_rate": 0.0875,
+    "theoretical_upper_bound_8_2_neg_d": 0.25
+  }
+}

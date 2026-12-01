@@ -1,0 +1,133 @@
+{
+  "orth_hensel_verification": {
+    "cases": [
+      {
+        "case": "Unimodular r=3",
+        "r": 3,
+        "kappa": 5,
+        "orig_D": 9,
+        "orth_mu_j": 3,
+        "reduction_ratio": 3.0,
+        "all_hensel_and_surjectivity_verified": true,
+        "reflection_in_O_kappa": null
+      },
+      {
+        "case": "Glued 2b (k0=1, r=3, det=12)",
+        "r": 3,
+        "kappa": 6,
+        "orig_D": 9,
+        "orth_mu_j": 3,
+        "reduction_ratio": 3.0,
+        "all_hensel_and_surjectivity_verified": true,
+        "reflection_in_O_kappa": true
+      },
+      {
+        "case": "Glued 2b non-diag (k0=1, r=3, det=20)",
+        "r": 3,
+        "kappa": 6,
+        "orig_D": 9,
+        "orth_mu_j": 3,
+        "reduction_ratio": 3.0,
+        "all_hensel_and_surjectivity_verified": true,
+        "reflection_in_O_kappa": null
+      },
+      {
+        "case": "Glued 2b (k0=1, r=4, det=48)",
+        "r": 4,
+        "kappa": 5,
+        "orig_D": 16,
+        "orth_mu_j": 6,
+        "reduction_ratio": 2.667,
+        "all_hensel_and_surjectivity_verified": true,
+        "reflection_in_O_kappa": true
+      }
+    ]
+  },
+  "orth_4bit_2b_verification": {
+    "cases": [
+      {
+        "m": 2,
+        "r": 3,
+        "orig_mu_c": 4,
+        "orth_mu_c": 1,
+        "orig_mu_b": 5,
+        "orth_mu_b": 2,
+        "orig_wW_lead": 74,
+        "orth_wW_lead": 14,
+        "lifted_ok": "200/200",
+        "central_ok": "200/200",
+        "square_iff_ok": "200/200",
+        "normal_skew_ok": "400/400"
+      },
+      {
+        "m": 3,
+        "r": 4,
+        "orig_mu_c": 9,
+        "orth_mu_c": 3,
+        "orig_mu_b": 7,
+        "orth_mu_b": 3,
+        "orig_wW_lead": 152,
+        "orth_wW_lead": 36,
+        "lifted_ok": "200/200",
+        "central_ok": "200/200",
+        "square_iff_ok": "200/200",
+        "normal_skew_ok": "400/400"
+      }
+    ]
+  },
+  "hawk_unitary_verification": {
+    "cases": [
+      {
+        "n": 2,
+        "u": 2,
+        "m": 4,
+        "orig_D": 8,
+        "unitary_layer_mu_j": 4,
+        "unitary_top_mu_1": 6,
+        "central_2step_dim_mu_c": 1,
+        "noncentral_dim_mu_b": 3
+      },
+      {
+        "n": 4,
+        "u": 2,
+        "m": 8,
+        "orig_D": 16,
+        "unitary_layer_mu_j": 8,
+        "unitary_top_mu_1": 10,
+        "central_2step_dim_mu_c": 2,
+        "noncentral_dim_mu_b": 6
+      },
+      {
+        "n": 8,
+        "u": 2,
+        "m": 16,
+        "orig_D": 32,
+        "unitary_layer_mu_j": 16,
+        "unitary_top_mu_1": 18,
+        "central_2step_dim_mu_c": 4,
+        "noncentral_dim_mu_b": 12
+      },
+      {
+        "n": 4,
+        "u": 3,
+        "m": 12,
+        "orig_D": 36,
+        "unitary_layer_mu_j": 18,
+        "unitary_top_mu_1": 21,
+        "central_2step_dim_mu_c": 2,
+        "noncentral_dim_mu_b": 16
+      }
+    ]
+  },
+  "quantum_statevector_simulation": {
+    "lattice_rank_r": 3,
+    "anthropic_copies_per_level": 10,
+    "orthogonal_group_copies_per_level": 4,
+    "character_sectors_tested": 4096,
+    "zero_kernel_failures": 0,
+    "total_probability_mass": 1.0,
+    "exact_hiding_fidelity_inside_HZ": 1.0,
+    "32elem_inside_HZ_overlap": 1.0,
+    "32elem_outside_HZ_overlap": 0.0
+  }
+}
