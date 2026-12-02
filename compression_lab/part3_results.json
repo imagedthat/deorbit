@@ -111,7 +111,7 @@
         "slope_gap": 0.0,
         "q_bits": 13.59,
         "bkz_q_bits": 110.0,
-        "admissible_p1": "NO for typical Falcon keys (~98% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)"
+        "admissible_p1": "UNESTABLISHED for Cor 13.8 secret-line recovery (Thm D(b) applies to rank-2 lattices; AM-GM LB 0.855 inconclusive; 98.05% of 976 GS-filtered Gaussian candidates have nd>=sqrt(q))"
       },
       "stage0": {
         "stage": "Stage 0 (Exact Lean 4 Constants)",
@@ -238,7 +238,7 @@
         "slope_gap": 0.0,
         "q_bits": 13.59,
         "bkz_q_bits": 237.0,
-        "admissible_p1": "NO for typical Falcon keys (~99.9% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)"
+        "admissible_p1": "UNESTABLISHED for Cor 13.8 secret-line recovery (Thm D(b) applies to rank-2 lattices; AM-GM LB 0.855 inconclusive; 99.53% of 640 GS-filtered Gaussian candidates have nd>=sqrt(q))"
       },
       "stage0": {
         "stage": "Stage 0 (Exact Lean 4 Constants)",

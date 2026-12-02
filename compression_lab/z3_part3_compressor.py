@@ -351,14 +351,14 @@ def get_targets() -> List[SchemeTarget]:
             ring_n=512, mod_k=2, N_real=256, delta=4,
             eta_exact=1.0 / 256, eta_gap=1.0 / 256, slope_gap=0.0, q_bits=13.59,
             bkz_q_bits=110.0,
-            admissible_p1="NO for typical Falcon keys (~98% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)",
+            admissible_p1="UNESTABLISHED for Cor 13.8 secret-line recovery (Thm D(b) applies to rank-2 lattices; AM-GM LB 0.855 inconclusive; 98.05% of 976 GS-filtered Gaussian candidates have nd>=sqrt(q))",
         ),
         SchemeTarget(
             name="Falcon-1024 (NTRU, Thm D(b))",
             ring_n=1024, mod_k=2, N_real=512, delta=4,
             eta_exact=1.0 / 512, eta_gap=1.0 / 512, slope_gap=0.0, q_bits=13.59,
             bkz_q_bits=237.0,
-            admissible_p1="NO for typical Falcon keys (~99.9% fail Cor 13.8 nd(L)<sqrt(q); AM-GM LB 0.855; rank-2 wall applies to overstretched NTRU)",
+            admissible_p1="UNESTABLISHED for Cor 13.8 secret-line recovery (Thm D(b) applies to rank-2 lattices; AM-GM LB 0.855 inconclusive; 99.53% of 640 GS-filtered Gaussian candidates have nd>=sqrt(q))",
         ),
         SchemeTarget(
             name="ML-KEM-512 (Thm 9.1/C, k*=4)",
@@ -841,8 +841,10 @@ def main() -> None:
         )
         assert s1["verified"], f"Stage 1 failed verification on {tgt.name}"
 
-        # Stage 2 (Instance-Specific Optimization + Cryptographic Gap eta = 1.0 instead of 1/N,
-        # skipping Theorem 24.5 primes modification loop since 3*eta/8 = 0.375 << slope_gap):
+        # Stage 2 (Instance-Specific Optimization + Cryptographic Gap eta instead of 1/N where justified;
+        # note: for delta=4 (N=256, 512), eta enters only log_M_mc (~15) and log_M_large (~93), while
+        # log_M_small (~5,500..30,000) dominates by >60x, so Stage 2/3/3b* are mathematically invariant
+        # across eta in [1/N, 1]):
         s2 = solve_exact_part3_system(
             tgt.N_real, tgt.delta, tgt.eta_gap,
             c0=16.0, c1=6.0,

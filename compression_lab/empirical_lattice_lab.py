@@ -65,19 +65,27 @@ def audit_all_schemes() -> List[dict]:
             For Regime 1 (Corollary 11.15): gamma_0 > 2 implies J = 1 (single query of rank k_* = d + m + 1).
             For Regime 2: 1 < gamma_0 <= 2 implies J >= 2 (up to log2(n) + 1 queries of rank max(d+m+1, 2J-1)).
       - NTRU / Falcon (Theorem D(b), Corollary 13.8):
-            Both Lambda_NTRU and the rank-1 submodule L = R * (f, g) carry the same
+            Theorem D(b) applies to any rank-2 module lattice without a dense-line promise
+            (returning the unique dense line if one exists, or a semistability certificate).
+            Recovering the secret line L = M_h cap K*(f, g) via Corollary 13.8 additionally
+            requires nd(L) < sqrt(q). Both Lambda_NTRU and R*(f, g) carry the same
             |Delta_K|^(1/(2n)) = sqrt(n) factor in the canonical embedding of Q(zeta_{2n}),
             so nd(Lambda) / nd(L) is embedding-invariant. In Paper 1's coefficient-space
             coordinates (TheoremD.lean, Corollary 13.8): nd(Lambda_NTRU) = sqrt(q) and
-            nd(L) = (prod_j (|f(zeta_j)|^2 + |g(zeta_j)|^2))^(1/(2n)) <= ||(f, g)||_coeff.
-            For Falcon NTRUGen (sigma_fg = 1.17 * sqrt(q / (2n)) and two-sided Gram-Schmidt
-            check max(||(g, -f)||_2, ||orth||_2) <= 1.17 * sqrt(q)), AM-GM gives only
-            sqrt(q) / nd(L) >= 1 / 1.17 = 0.855 < 1, and the two-sided GS check traps the
-            true gap inside [1/1.17, 1.17]. Under Paper 1's exact geometric-mean condition
-            nd(L) < sqrt(q), seeded discrete-Gaussian NTRUGen trials show ~98% of accepted
-            Falcon-512 keys and ~99.9% of accepted Falcon-1024 keys have nd(L) >= sqrt(q)
-            (mean ratio ~0.977 / 0.976). Typical Falcon keys therefore fail Corollary 13.8
-            admissibility (unlike overstretched NTRU with ||(f, g)||_coeff < sqrt(q)).
+            nd(R*(f, g)) = (prod_j (|f(zeta_j)|^2 + |g(zeta_j)|^2))^(1/(2n)) <= ||(f, g)||_coeff.
+            For Falcon (sigma_fg = 1.17 * sqrt(q / (2n)) and two-sided Gram-Schmidt bound
+            max(||(g, -f)||_2, ||orth||_2) <= 1.17 * sqrt(q)), AM-GM gives only the
+            lower bound sqrt(q) / nd(R*(f, g)) >= 1 / 1.17 = 0.855 < 1, which is
+            INCONCLUSIVE (it does not establish Corollary 13.8), while the two-sided GS
+            bound traps sqrt(q) / nd(R*(f, g)) inside [0.855, 1.17].
+            Note on simulation scope: the 10,000-trial check below evaluates Gram-Schmidt-
+            filtered discrete-Gaussian candidates (omitting full PQClean NTRUGen parity
+            conditioning, f mod q invertibility, solving fG - gF = q -- which together with
+            (f, q) = R guarantees R*(f, g) equals the saturated line L -- coefficient-encoding
+            bounds, and the exact CDF sampler). Among these GS-filtered Gaussian candidates,
+            98.05% (Falcon-512: 19/976 pass, mean 0.9771) and 99.53% (Falcon-1024: 3/640 pass,
+            mean 0.9763) have nd(R*(f, g)) >= sqrt(q), so Corollary 13.8's dense-secret-line
+            hypothesis is unestablished for standard Falcon parameters.
     """
     schemes = []
 
@@ -151,9 +159,12 @@ def audit_all_schemes() -> List[dict]:
 
     # --- NTRU / Falcon (Theorem D(b), Corollary 13.8) ---
     # Norm-invariant ratio: sqrt(n) cancels between nd(Lambda)_can = sqrt(n*q) and
-    # nd(L)_can = sqrt(n) * Nm(f*f_bar + g*g_bar)^(1/(2n)) <= sqrt(n) * ||(f, g)||_coeff.
-    # AM-GM lower bound for Falcon (||(f, g)||_coeff <= 1.17 * sqrt(q)): 1 / 1.17 = 0.855 < 1.
-    # Evaluate Paper 1's exact geometric-mean criterion nd(L) < sqrt(q) on seeded Falcon NTRUGen draws.
+    # nd(R*(f,g))_can = sqrt(n) * Nm(f*f_bar + g*g_bar)^(1/(2n)) <= sqrt(n) * ||(f, g)||_coeff.
+    # AM-GM lower bound for Falcon (||(f, g)||_coeff <= 1.17 * sqrt(q)): 1 / 1.17 = 0.855 < 1
+    # (inconclusive for Corollary 13.8's strict nd(L) < sqrt(q) condition).
+    # Supplementary check: Gram-Schmidt-filtered discrete-Gaussian candidates (approximation
+    # to Falcon NTRUGen; omits parity, mod-q invertibility, NTRUSolve fG - gF = q, encoding
+    # bounds, and PQClean's exact CDF table).
     ntru_rng = np.random.default_rng(12345)
     for name, n, q in [("Falcon-512", 512, 12289), ("Falcon-1024", 1024, 12289)]:
         am_gm_lb = 1.0 / 1.17
@@ -169,35 +180,38 @@ def audit_all_schemes() -> List[dict]:
             g_poly = ntru_rng.choice(ks, size=(n, m_sum), p=probs).sum(axis=1).astype(np.float64)
             a_spec = np.abs(np.fft.fft(f_poly * tw)) ** 2 + np.abs(np.fft.fft(g_poly * tw)) ** 2
             if np.mean(a_spec) <= (1.17 ** 2) * q and np.mean((q ** 2) / a_spec) <= (1.17 ** 2) * q:
-                nd_L = math.sqrt(math.exp(float(np.mean(np.log(a_spec)))))
-                acc_ratios.append(math.sqrt(q) / nd_L)
+                nd_sub = math.sqrt(math.exp(float(np.mean(np.log(a_spec)))))
+                acc_ratios.append(math.sqrt(q) / nd_sub)
         acc_arr = np.array(acc_ratios)
         emp_mean = float(acc_arr.mean())
+        emp_pass_cnt = int(np.sum(acc_arr > 1.0))
         emp_pass_pct = float(100.0 * np.mean(acc_arr > 1.0))
         emp_fail_pct = 100.0 - emp_pass_pct
         schemes.append({
             "name": name,
-            "family": "NTRU (Thm D(b))",
+            "family": "NTRU (Thm D(b) / Cor 13.8)",
             "n": n,
             "k": 2,
             "k_star": 2,
             "q_bits": round(math.log2(q), 2),
             "passes_HasLargeModulus": True,
             "lm_margin_bits": None,
-            "passes_HasSmallRatio": False,
+            "passes_HasSmallRatio": None,
             "log2_gamma0": round(math.log2(am_gm_lb), 2),
             "am_gm_gap_lb": round(am_gm_lb, 3),
-            "emp_ntrugen_accepted": int(len(acc_arr)),
+            "emp_gs_filtered_candidates": int(len(acc_arr)),
+            "emp_candidates_below_sqrt_q": emp_pass_cnt,
             "emp_mean_gap": round(emp_mean, 4),
-            "emp_admissible_pct": round(emp_pass_pct, 2),
-            "passes_prob_n_thresh": False,
+            "emp_below_sqrt_q_pct": round(emp_pass_pct, 2),
+            "emp_scope_note": "Gram-Schmidt-filtered discrete-Gaussian candidates (omits PQClean NTRUGen parity, mod-q invertibility, NTRUSolve, encoding bounds, and CDF table)",
+            "passes_prob_n_thresh": None,
             "n_min_prob": None,
             "J": 1,
             "regime": (
-                f"Single rank-2 query if nd(L)<sqrt(q); AM-GM LB=0.855 (<1), "
-                f"{emp_fail_pct:.1f}% of NTRUGen keys fail (mean gap {emp_mean:.3f})"
+                f"Rank-2 Thm D(b); Cor 13.8 unestablished (AM-GM LB=0.855 inconclusive; "
+                f"{emp_fail_pct:.2f}% of {len(acc_arr)} GS-filtered Gaussian candidates have nd>=sqrt(q), mean {emp_mean:.4f})"
             ),
-            "verdict": "FAILS ADMISSIBILITY (typical keys; overstretched NTRU only)",
+            "verdict": "UNESTABLISHED (Cor 13.8 dense-secret-line hypothesis)",
         })
 
     # --- HAWK (Corollary 39.8) & FrodoKEM (Control) ---
@@ -482,7 +496,8 @@ def main() -> None:
         lm_str = f"LM:{'OK' if s['passes_HasLargeModulus'] else 'FAIL'}"
         if s["lm_margin_bits"] is not None:
             lm_str += f"({s['lm_margin_bits']:+.1f}b)"
-        sr_str = f"SR:{'OK' if s['passes_HasSmallRatio'] else 'FAIL'}"
+        sr_val = s["passes_HasSmallRatio"]
+        sr_str = "SR:INCONCL" if sr_val is None else (f"SR:{'OK' if sr_val else 'FAIL'}")
         if s["log2_gamma0"] is not None:
             sr_str += f"(g0=2^{s['log2_gamma0']:.1f})"
         print(f"  {s['name']:<16} | {s['verdict']:<36} | {lm_str:<18} | {sr_str:<18} | {s['regime']}")
